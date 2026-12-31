@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夕凪ドライブ</title>
+<meta name="claude:search" content="A 3D sunset driving game in Japanese. The player cruises an endless coastal road by keyboard in a red supercar or a large sport bike, switching vehicle, driver or chase view, and time of day; a crash ends the run and shows distance and best. Online races for two to four people use a four-digit room code. Warm orange sea, palms, traffic and glowing sky. Also: driving simulator, racing game, relaxing cruise.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Saira+Condensed:ital,wght@1,600;1,800&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a1a2c;color:#fff6e8;color-scheme:dark;font:500 15px/1.5 "Zen Kaku Gothic New",sans-serif}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .6s;text-shadow:0 1px 8px #2a0a1890}
+.on #hud{opacity:1}
+#spd{position:absolute;right:28px;bottom:22px;text-align:right;font-family:"Saira Condensed",sans-serif;font-style:italic}
+#v{font-size:92px;font-weight:800;line-height:.82;font-variant-numeric:tabular-nums}
+#spd small{font-size:20px;font-weight:600}
+#bar{width:230px;height:7px;margin:12px 0 6px auto;background:#fff3;transform:skewX(-20deg)}
+#bar i{display:block;height:100%;width:0;background:#ffd27a}
+#gear{font-size:28px;font-weight:800;color:#ffd27a}
+#trip{position:absolute;left:24px;top:18px;font-weight:700}
+#trip b{display:block;font:italic 800 30px/1.1 "Saira Condensed",sans-serif}
+#btns{position:absolute;left:20px;bottom:20px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 290px)}
+#btns button{pointer-events:auto;min-height:44px;padding:0 14px;background:#2a0f20a8;border-radius:6px;font-weight:700}
+#btns button:hover{background:#7d2f3a}
+#btns kbd{font:italic 800 17px "Saira Condensed",sans-serif;color:#ffd27a;margin-right:7px}
+#msg{position:absolute;left:50%;top:14%;transform:translateX(-50%);font-weight:900;font-size:24px;white-space:nowrap;opacity:0;transition:opacity .4s}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(20px,5vw,56px);transition:opacity .7s;background:linear-gradient(#2a0a1870,#2a0a1800 40%,#2a0a18b0);text-shadow:0 2px 14px #2a0a18a0}
+.on #start{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .7s,visibility 0s .7s}
+h1{font-weight:900;font-size:clamp(40px,8vw,84px);line-height:1.05;margin:0}
+#start p{margin:8px 0 0;font-size:17px;font-weight:700}
+#keys{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:700;margin-bottom:18px}
+#keys kbd{font:italic 800 20px "Saira Condensed",sans-serif;color:#ffd27a;margin-right:6px}
+#pick{display:flex;flex-wrap:wrap;gap:12px}
+#pick button{min-height:62px;padding:8px 26px;font-weight:900;font-size:18px;border-radius:6px;background:#c4161c;text-align:left}
+#pick button+button{background:#0f4a5c}
+#pick button:hover{filter:brightness(1.2)}
+#pick span{display:block;font:italic 600 16px "Saira Condensed",sans-serif}
+#touch{display:none;position:absolute;inset:auto 14px 130px;justify-content:space-between}
+#touch div{display:flex;gap:10px}
+#touch button{pointer-events:auto;width:66px;height:66px;border-radius:50%;background:#2a0f2080;font-size:15px;font-weight:900}
+@media(pointer:coarse){#touch{display:flex}}
+@media(max-width:700px){#v{font-size:60px}#bar{width:120px}#spd{right:16px}#btns{left:12px;max-width:calc(100% - 160px)}#btns button{padding:0 9px;font-size:13px}#msg{font-size:18px}}
+#over{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:#2a0612b8;opacity:0;visibility:hidden;text-shadow:0 2px 14px #2a0a18}
+.dead #over{opacity:1;visibility:visible;transition:opacity .6s 1.1s,visibility 0s 1.1s}
+.dead #hud{opacity:0}
+#over h2{margin:0;font-weight:900;font-size:clamp(38px,8vw,76px);line-height:1.05}
+#over p{margin:0;font-weight:700;font-size:18px}
+#dist{font:italic 800 56px/1 "Saira Condensed",sans-serif}
+#again{min-height:58px;padding:8px 30px;border-radius:6px;background:#c4161c;font-weight:900;font-size:18px;margin-top:8px}
+#again:hover{filter:brightness(1.2)}
+#pick #goNet{background:#fff6e8;color:#3a1024;text-shadow:none}
+#net{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#2a0612a8;overflow:auto}
+#net[hidden]{display:none}
+#net>div{width:min(460px,100%);background:#34101f;border-radius:10px;padding:26px;display:none}
+#net[data-s=enter] #nenter,#net[data-s=lobby] #nlobby,#net[data-s=result] #nresult{display:block}
+#net h2{margin:0 0 14px;font-weight:900;font-size:32px;line-height:1.15;overflow-wrap:anywhere}
+#net label{display:block;font-weight:700;margin-bottom:4px}
+#net input{width:100%;min-height:48px;padding:0 14px;border:2px solid #a8647a;border-radius:6px;background:#220813;color:#fff6e8;font:700 18px "Zen Kaku Gothic New",sans-serif}
+#net input:focus-visible{outline:3px solid #ffd27a}
+#net button{min-height:50px;padding:0 18px;border-radius:6px;background:#5a2438;font-weight:900}
+#net button:hover{filter:brightness(1.2)}
+#net button.main{background:#c4161c;width:100%}
+#net button[aria-pressed=true],#net button.sel{outline:3px solid #ffd27a}
+#net .r{display:flex;gap:10px;margin:14px 0}#net .r>*{flex:1;min-width:0}
+#net p{margin:10px 0;font-weight:700}
+#net ul{list-style:none;margin:12px 0;padding:0}
+#net li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:9px 0;border-top:1px solid #6b3a4c}
+#net li i{width:14px;height:14px;border-radius:50%}#net li span{margin-left:auto}#net li.me b{color:#ffd27a}
+#ncode{font:italic 800 72px/1 "Saira Condensed",sans-serif;color:#ffd27a}
+#net #nstat{color:#ffd27a;margin:0 0 14px}#net #nstat:empty{display:none}
+#nlobby h2{margin-bottom:4px}
+#race{display:none;position:absolute;left:50%;top:16px;transform:translateX(-50%);width:min(420px,48vw);text-align:center;font-weight:700}
+.race #race{display:block}.race #msg{top:26%}.race [data-t=KeyV]{display:none}
+#rank{font-size:34px;font-weight:900;line-height:1.1}
+#track{position:relative;height:6px;margin:9px 0 6px;background:#fff5}
+#track i{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid #2a0a18}#track i.me{border-color:#fff}
+#cd{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:italic 800 clamp(90px,18vw,190px)/1 "Saira Condensed",sans-serif;color:#ffd27a}
+#err{display:none;position:fixed;inset:auto 0 0;padding:14px 20px;background:#7d1f2a;font-weight:700}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="hud">
+ <div id="trip"><span id="tod">夕焼け</span><b id="km">0.0 km</b></div>
+ <div id="msg" role="status"></div>
+ <div id="race"><div id="rank"></div><div id="track"></div><div id="left"></div></div><div id="cd"></div>
+ <div id="btns"><button data-t="KeyV"><kbd>V</kbd>乗り換え</button><button data-t="KeyC"><kbd>C</kbd>視点</button><button data-t="KeyT"><kbd>T</kbd>時間</button><button data-t="KeyM"><kbd>M</kbd>音</button></div>
+ <div id="touch"><div><button data-h="ArrowLeft">左</button><button data-h="ArrowRight">右</button></div><div><button data-h="ArrowDown">減速</button><button data-h="ArrowUp">加速</button></div></div>
+ <div id="spd"><div id="v">0</div><small>km/h</small><div id="bar"><i></i></div><div id="gear">N</div></div>
+</div>
+<div id="start"><div><h1>夕凪ドライブ</h1><p>海沿いの道を、日が沈むまで。</p></div>
+ <div><div id="keys"><span><kbd>↑ ↓</kbd>加速・ブレーキ</span><span><kbd>← →</kbd>ハンドル</span><span><kbd>V</kbd>車とバイクを切り替え</span><span><kbd>C</kbd>視点切り替え</span><span><kbd>T</kbd>時間帯</span><span><kbd>M</kbd>音</span><span><kbd>R</kbd>道路に戻る</span></div>
+ <div id="pick"><button id="goCar">スーパーカーで走る<span>VESPRO V8</span></button><button id="goBike">バイクで走る<span>HAYATE 1300</span></button><button id="goNet">オンライン対戦<span>2-4 PLAYERS</span></button></div></div></div>
+<div id="net" hidden>
+ <div id="nenter"><h2>オンライン対戦</h2><p id="nstat" role="status"></p><label for="nname">名前</label><input id="nname" maxlength="10" autocomplete="off" placeholder="ゲスト">
+  <p>対戦できるのは、このページに個別に招待され、claude.aiにログインしている人です。</p>
+  <div class="r"><button data-nv="0">スーパーカー</button><button data-nv="1">バイク</button></div>
+  <button class="main" id="nmake">部屋を作る</button>
+  <form id="njoin"><p><label for="nin">合言葉を教えてもらった人</label></p><div class="r" style="margin-top:0"><input id="nin" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4けたの数字"><button>部屋に入る</button></div></form>
+  <button id="nback">戻る</button></div>
+ <div id="nlobby"><h2>合言葉</h2><div id="ncode"></div><p>相手にもこのページを開いてもらい、この数字を伝えてください。</p><ul id="nlist"></ul><p id="nwait"></p><button class="main" id="nready">準備OK</button><p>5km先のゴールに先に着けば勝ち。ぶつかったら負けです。</p><button id="nleave">退出</button></div>
+ <div id="nresult"><h2 id="nres"></h2><ul id="nrank"></ul><button class="main" id="nagain">もう一度対戦</button><p></p><button id="nquit">退出</button></div>
+</div>
+<div id="over"><h2>ゲームオーバー</h2><p id="why"></p><div id="dist"></div><p id="best"></p><button id="again">もう一度走る(Enter)</button></div>
+<div id="err">3Dの読み込みに失敗しました。WebGL対応のブラウザで開き直してください。</div>
+<script>addEventListener('error',e=>{if(!window.__ok&&(e.target===window||e.target.tagName=='SCRIPT'))document.getElementById('err').style.display='block'},true)</script>
+<script type="module" src="game.js"></script>
+</body></html>
