@@ -246,16 +246,17 @@ pad.onpointermove=e=>{if(e.pointerId===sid)stickMove(e)};pad.onpointerup=pad.onp
 document.querySelectorAll('[data-h]').forEach(b=>{const s=v=>{K[b.dataset.h]=v;b.classList.toggle('hold',!!v)};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}s(1)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>s(0);b.oncontextmenu=e=>e.preventDefault()});
 // ---- 更新 ----
 const GR=[0,.17,.30,.44,.60,.78,1.02];
+const SLIDE=7.5; // ハンドルを切った瞬間に横へ動く速さ(m/秒)。大きいほどクイック
 function step(dt){const c=VH[st.veh];let th=K.ArrowUp||K.KeyW||K.BtnF?1:0,br=K.ArrowDown||K.KeyS||K.BtnB||K.Space?1:0,tg=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0);
  if(stick.x)tg=clamp(tg+stick.x,-1,1);
  if(st.safe>0)st.safe-=dt;if(st.cd>0)st.cd-=dt;if(st.jolt&&(st.jolt.t+=dt)>1.2)st.jolt=null;if(st.dead){th=br=tg=0;st.v*=exp(-dt*1.7);st.psi*=exp(-dt*3)}if(net.lock){th=br=tg=0;st.psi*=exp(-dt*3);if(st.s<70)st.v=0}if(st.cele){st.cele+=dt;st.v*=exp(-dt*.75)}
  if(!st.on){th=0;tg=0;st.v=16;st.u=lerp(st.u,-1.8,dt)}
- st.steer=lerp(st.steer,tg,1-exp(-dt*(tg?9:13)));
+ st.steer=lerp(st.steer,tg,1-exp(-dt*(tg?18:24)));
  const rev=br&&st.v<=.2&&!K.Space&&!net.lock;let a=th*c.acc*(1-(max(0,st.v)/c.max)**1.7);if(rev)a=-5*br;else if(st.v<0)a+=br?0:4;else a-=br*21+(th||!st.on?0:.8+st.v*.022);st.br=br&&!rev;st.acc=lerp(st.acc,a,1-exp(-dt*6));
  {const v0=st.v;st.v=clamp(v0+a*dt,-8,c.max);if(!rev&&v0*st.v<0)st.v=0}
- const yr=st.steer*clamp(st.v/4,-1,1)*(1.75/(1+st.v*.024)),k=RDD(st.s)/wid(st.s)**3;
- st.psi+=(yr-k*st.v*.38)*dt;st.psi-=st.psi*(tg?.7:4.2)*dt*min(1,abs(st.v)/8);{const m=min(.75,27/max(1,abs(st.v)));st.psi=clamp(st.psi,-m,m)} // 速いほど角度を抑え、横すべりしすぎないようにする
- const ds=st.v*cos(st.psi)*dt/wid(st.s);st.s+=ds;st.u+=st.v*sin(st.psi)*dt;if(st.on)st.trip+=st.v*dt;
+ const yr=st.steer*clamp(st.v/4,-1,1)*(2.2/(1+st.v*.024)),k=RDD(st.s)/wid(st.s)**3;
+ st.psi+=(yr-k*st.v*.38)*dt;st.psi-=st.psi*(tg?.9:7)*dt*min(1,abs(st.v)/8);{const m=min(.75,27/max(1,abs(st.v)));st.psi=clamp(st.psi,-m,m)} // 速いほど角度を抑え、横すべりしすぎないようにする
+ const ds=st.v*cos(st.psi)*dt/wid(st.s);st.s+=ds;st.u+=(st.v*sin(st.psi)+st.steer*SLIDE*min(1,abs(st.v)/8))*dt;if(st.on)st.trip+=st.v*dt;
  const lim=8.45-c.half;if(abs(st.u)>lim){const q=Math.sign(st.u);st.u=q*lim;if(st.psi*q>0){if(st.v*sin(abs(st.psi))>6)die('ガードレールに激突しました',q);if(st.psi*q>.05&&st.v>8){const p=st.v*st.psi*q/14;bump(p,-q,q*c.half,-1);if(!CRASH)st.v*=1-min(.45,p*.35)}if(st.v>12&&Math.random()<dt*40)spark(2,q*c.half,.6,-.6,-q,.2);st.psi*=-.25}st.v*=1-.35*dt}
  const f=st.v/c.max;let g=1;while(g<6&&f>GR[g])g++;if(g!=st.gear){if(g>st.gear||f<GR[g]-.02){st.gear=g;st.sh=1}}st.sh*=exp(-dt*9);const lo=GR[st.gear-1]*.72,rp=clamp((f-lo)/(GR[st.gear]-lo),0,1)*.86+.1;st.rpm=lerp(st.rpm,st.v<1?.12+th*.3:rp,1-exp(-dt*12));
  tr.forEach((t,ti)=>{if(net.racing)net.traffic(t,ti);else if(ti>=FREE){t.s=st.s-1e5;return}else{let sp=t.sp;for(const o of tr)if(o!=t&&o.lane==t.lane){const d=(o.s-t.s)*t.dir;if(d>0&&d<20+t.v*.5)sp=min(sp,o.v*.96)}
