@@ -27,8 +27,8 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 #knob{position:absolute;inset:10px 67px;border-radius:50%;background:#fff6e8;box-shadow:0 3px 12px #2a0a1890}
 #stick.hold #knob{background:#ffd27a}
 #drive{display:flex;position:absolute;right:28px;bottom:26px;gap:16px}
-#drive button{pointer-events:auto;width:108px;height:108px;border-radius:50%;background:#2a0f20a8;border:3px solid #fff6e880;font-weight:900;font-size:21px;line-height:1.2}
-#drive svg{display:block;margin:0 auto 2px}
+#drive button{padding:0;pointer-events:auto;width:108px;height:108px;border-radius:50%;background:#2a0f20a8;border:3px solid #fff6e880;font-weight:900;font-size:21px;line-height:1.2}
+#drive svg{display:block;width:62%;margin:0 auto}
 #drive button.hold{background:#c4161c;border-color:#ffd27a}
 #btns button{pointer-events:auto;min-height:44px;padding:0 14px;background:#2a0f20a8;border-radius:6px;font-weight:700}
 #btns button:hover{background:#7d2f3a}
@@ -82,6 +82,13 @@ h1{font-weight:900;font-size:clamp(40px,8vw,84px);line-height:1.05;margin:0}
 #track i{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid #2a0a18}#track i.me{border-color:#fff}
 #cd{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:italic 800 clamp(90px,18vw,190px)/1 "Saira Condensed",sans-serif;color:#ffd27a}
 @media(max-width:899px),(max-height:479px){#stick{left:16px;bottom:24px;width:156px;height:76px}#knob{inset:8px 48px}#drive{right:14px;bottom:20px;gap:10px}#drive button{width:78px;height:78px;font-size:17px}#spd{right:16px;bottom:108px}#v{font-size:56px}#bar{width:120px;margin:8px 0 2px auto}#gear{font-size:22px;line-height:1.2}}
+#goal{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;padding-top:9vh;pointer-events:none;text-align:center;text-shadow:0 4px 0 #7d1220,0 8px 30px #2a0a18c0}
+.goal #goal{display:flex}.goal #hud{opacity:0}#net:not([hidden])~#goal{display:none}
+#goal b{font-weight:900;font-size:clamp(64px,15vw,168px);line-height:1;color:#ffd27a;transform:rotate(-4deg)}
+#goal p{margin:.35em 0 0;font-weight:900;font-size:clamp(24px,4.4vw,46px);line-height:1.2;text-shadow:0 2px 14px #2a0a18}
+@media(prefers-reduced-motion:no-preference){.goal #goal b{animation:pop .7s cubic-bezier(.2,1.5,.4,1) both}.goal #goal p{animation:rise .6s .55s ease-out both}}
+@keyframes pop{from{transform:rotate(-4deg) scale(.2);opacity:0}}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
 #err{display:none;position:fixed;inset:auto 0 0;padding:14px 20px;background:#7d1f2a;font-weight:700}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -93,11 +100,11 @@ h1{font-weight:900;font-size:clamp(40px,8vw,84px);line-height:1.05;margin:0}
  <div id="race"><div id="rank"></div><div id="track"></div><div id="left"></div></div><div id="cd"></div>
  <div id="btns"><button data-t="KeyV"><kbd>V</kbd>乗り換え</button><button data-t="KeyC"><kbd>C</kbd>視点</button><button data-t="KeyT"><kbd>T</kbd>時間</button><button data-t="KeyM"><kbd>M</kbd>音</button></div>
  <div id="pad"><div id="stick"><div id="knob"></div></div></div>
- <div id="drive"><button data-h="BtnB" tabindex="-1"><svg width="30" height="20" viewBox="0 0 30 20"><path d="M3 3l12 13L27 3" fill="none" stroke="currentColor" stroke-width="5"/></svg>後ろ</button><button data-h="BtnF" tabindex="-1"><svg width="30" height="20" viewBox="0 0 30 20"><path d="M3 17L15 4l12 13" fill="none" stroke="currentColor" stroke-width="5"/></svg>前</button></div>
+ <div id="drive"><button data-h="BtnB" tabindex="-1" aria-label="ブレーキ(止まったあとはバック)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M29 4h6v20h-6z" fill="currentColor"/><rect x="8" y="22" width="48" height="32" rx="7" fill="currentColor"/><path d="M17 31h30M17 38h30M17 45h30" stroke="#2a0f20" stroke-width="3.5" stroke-linecap="round"/></svg></button><button data-h="BtnF" tabindex="-1" aria-label="アクセル"><svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(9 32 32)"><path d="M29 2h6v14h-6z" fill="currentColor"/><path d="M24 12h16q5 0 5.500 5l3 37q.5 7-6.500 7H22q-7 0-6.500-7l3-37q.5-5 5.500-5z" fill="currentColor"/><path d="M26 22h12M25 30h14M24 38h16M23 46h18M22 54h20" stroke="#2a0f20" stroke-width="3.500" stroke-linecap="round"/></g></svg></button></div>
  <div id="spd"><div id="v">0</div><small>km/h</small><div id="bar"><i></i></div><div id="gear">N</div></div>
 </div>
 <div id="start"><div><h1>夕凪ドライブ</h1><p>海沿いの道を、日が沈むまで。</p></div>
- <div><div id="keys"><span>左下のスティックで左右、右下のボタンで前後</span><span><kbd>↑ ↓</kbd>加速・ブレーキ/バック</span><span><kbd>← →</kbd>ハンドル</span><span><kbd>V</kbd>車とバイクを切り替え</span><span><kbd>C</kbd>視点切り替え</span><span><kbd>T</kbd>時間帯</span><span><kbd>M</kbd>音</span><span><kbd>R</kbd>道路に戻る</span></div>
+ <div><div id="keys"><span>左下のスティックで左右、右下のペダルでアクセル・ブレーキ</span><span><kbd>↑ ↓</kbd>加速・ブレーキ/バック</span><span><kbd>← →</kbd>ハンドル</span><span><kbd>V</kbd>車とバイクを切り替え</span><span><kbd>C</kbd>視点切り替え</span><span><kbd>T</kbd>時間帯</span><span><kbd>M</kbd>音</span><span><kbd>R</kbd>道路に戻る</span></div>
  <div id="pick"><button id="goCar">スーパーカーで走る<span>VESPRO V8</span></button><button id="goBike">バイクで走る<span>HAYATE 1300</span></button><button id="goNet">オンライン対戦<span>2-4 PLAYERS</span></button></div></div></div>
 <div id="net" hidden>
  <div id="nenter"><h2>オンライン対戦</h2><p id="nstat" role="status"></p><label for="nname">名前</label><input id="nname" maxlength="10" autocomplete="off" placeholder="ゲスト">
@@ -109,6 +116,7 @@ h1{font-weight:900;font-size:clamp(40px,8vw,84px);line-height:1.05;margin:0}
  <div id="nlobby"><h2>合言葉</h2><div id="ncode"></div><p>相手にもこのページを開いてもらい、この数字を伝えてください。</p><ul id="nlist"></ul><p id="nwait"></p><button class="main" id="nready">準備OK</button><p>5km先のゴールに先に着けば勝ち。ぶつかると減速します。</p><button id="nleave">退出</button></div>
  <div id="nresult"><h2 id="nres"></h2><ul id="nrank"></ul><button class="main" id="nagain">もう一度対戦</button><p></p><button id="nquit">退出</button></div>
 </div>
+<div id="goal" role="status"><b>ゴール!</b><p id="grank"></p></div>
 <div id="over"><h2>ゲームオーバー</h2><p id="why"></p><div id="dist"></div><p id="best"></p><button id="again">もう一度走る(Enter)</button></div>
 <div id="err">3Dの読み込みに失敗しました。WebGL対応のブラウザで開き直してください。</div>
 <script>addEventListener('error',e=>{if(!window.__ok&&(e.target===window||e.target.tagName=='SCRIPT'))document.getElementById('err').style.display='block'},true)</script>

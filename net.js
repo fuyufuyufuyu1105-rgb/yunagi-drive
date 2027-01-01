@@ -72,7 +72,7 @@ export function createNet(x){
   if(!race)return;const t=T(),by=new Map(P.map(p=>[p.peer,info(p)])),h=by.get(race.rl[0]);
   if(!race.host&&t<0&&h?.go&&h.go.id===race.id)race.at=min(race.at,now()+num(h.go.cd,-9e5,6000,6000));
   const c=t<0?ceil(-t):0,cn=t<0?(c<=3?String(c):'READY'):t<.9?'GO!':'';if($('cd').textContent!=cn)$('cd').textContent=cn;N.lock=t<0||race.ft!=null||race.over;
-  const mine=race.names[me];if(mine){if(!race.dead&&race.ft==null)mine.d=clamp(st.s-START,0,LEN);mine.dead=race.dead;if(!race.dead&&!race.over&&race.ft==null&&st.s>=GOAL){race.ft=mine.ft=max(0,t*1000);st.safe=1e9;x.say('ゴール!')}}
+  const mine=race.names[me];if(mine){if(!race.dead&&race.ft==null)mine.d=clamp(st.s-START,0,LEN);mine.dead=race.dead;if(!race.dead&&!race.over&&race.ft==null&&st.s>=GOAL){race.ft=mine.ft=max(0,t*1000);st.safe=1e9;race.shown=now()+4600;x.goal(ranks().findIndex(r=>r.id==me)+1,race.ft/1000)}}
   for(const[id,r]of cache){const p=by.get(id),q=race.names[id];if(p)seen.set(id,now());const gone=now()-seen.get(id)>4000||(p&&p.rid!=race.id&&t>2&&q.d>0);
    if(gone&&q.ft==null&&!q.dead)q.left=true;
    if(p&&p.rid==race.id){if(r.ls!==p.s||r.lv!==p.v){r.ls=p.s;r.lv=p.v;r.at=now()}q.d=p.ft!=null?LEN:p.d;q.dead=p.dead;q.ft=p.ft;if(!q.left||p)q.left=false;
