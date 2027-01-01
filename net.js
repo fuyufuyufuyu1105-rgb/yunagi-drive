@@ -52,8 +52,8 @@ export function createNet(x){
   $('track').replaceChildren(...race.rl.map((id,i)=>{const e=document.createElement('i');e.style.background=COL[i];if(id==me)e.className='me';return e}));push({...basics(),rid:race.id,dead:false,ft:null})}
  const T=()=>race?(now()-race.at)/1000:0;
  // 交通は時刻だけで決まるので、全員に同じ車が見える
- const VV=[16,21,-19,-23],SP=150;
- N.traffic=(t,i)=>{const l=i%4,sl=i>>2,b=k=>START+(l<2?110:260)+k*SP+hash(k+race.seed,l)*70,v=VV[l];t.lane=l;t.v=abs(v);if(t.hold!=null){t.s=t.hold;return}const w=st.s-130-START-(l<2?110:260)-v*max(0,T());let k=ceil(w/SP);k+=((sl-k)%5+5)%5;t.s=k<0?-1e5:b(k)+v*max(0,T())};
+ const VV=[16,21,-19,-23],SP=300;
+ N.traffic=(t,i)=>{const l=i%4,sl=i>>2,b=k=>START+(l<2?110:260)+k*SP+hash(k+race.seed,l)*150,v=VV[l];t.lane=l;t.v=abs(v);if(t.hold!=null){t.s=t.hold;return}const w=st.s-130-START-(l<2?110:260)-v*max(0,T());let k=ceil(w/SP);k+=((sl-k)%3+3)%3;t.s=k<0?-1e5:b(k)+v*max(0,T())};
  N.crash=()=>{if(race){race.dead=true;race.me=now()}};
  function ranks(){const a=race.rl.map((id,i)=>({id,i,...race.names[id]}));return a.sort((p,q)=>{const o=r=>r.ft!=null?0:!(r.dead||r.left)?1:r.left?3:2;return o(p)-o(q)||(p.ft!=null?p.ft-q.ft:q.d-p.d)})}
  let rk='';function result(){const R=ranks(),w=R[0],win=w.id==me,fin=race.over,k=JSON.stringify(R.map(r=>[r.id,r.ft,r.dead,r.left,r.ft==null&&!r.dead?0:r.d|0]))+fin;if(k==rk)return;rk=k;
