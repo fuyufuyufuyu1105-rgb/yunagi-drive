@@ -18,7 +18,7 @@ export function createNet(x){
  // ---- 部屋 ----
  const status=t=>{$('nstat').textContent=t;if(t)$('net').scrollTop=0};
  const list=()=>ch?ch.peers().filter(p=>p.kind=='viewer'&&p.presence.c===code):[];
- const info=p=>{const q=p.presence,s=q.p||{};return{id:p.peer,name:txt(q.n,10)||'ゲスト',veh:q.veh?1:0,ph:txt(q.ph,8),ready:q.ready===true,go:q.go,rid:txt(q.rid,12),s:num(s.s,0,1e5,START),u:num(s.u,-9,9),psi:num(s.psi,-1,1),v:num(s.v,0,100),roll:num(s.roll,-1,1),steer:num(s.t,-1,1),d:num(s.d,0,LEN),dead:q.dead===true,ft:q.ft==null?null:num(q.ft,0,36e5,null)}};
+ const info=p=>{const q=p.presence,s=q.p||{};return{id:p.peer,name:txt(q.n,10)||'ゲスト',veh:q.veh?1:0,ph:txt(q.ph,8),ready:q.ready===true,go:q.go,rid:txt(q.rid,12),s:num(s.s,0,1e5,START),u:num(s.u,-9,9),psi:num(s.psi,-1,1),v:num(s.v,-10,100),roll:num(s.roll,-1,1),steer:num(s.t,-1,1),d:num(s.d,0,LEN),dead:q.dead===true,ft:q.ft==null?null:num(q.ft,0,36e5,null)}};
  const push=o=>ch?.presence(o).catch(e=>{if(['revoked','not_granted'].includes(e?.code))status('接続が切れました。ページを開き直してください。')});
  const basics=()=>({c:code,n:$('nname').value.trim().slice(0,10)||'ゲスト',veh,ph:N.phase=='lobby'?'lobby':'race',ready});
  const show=s=>{$('net').dataset.s=s;$('net').hidden=!s;N.open=!!s};
