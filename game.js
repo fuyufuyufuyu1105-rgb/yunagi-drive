@@ -164,7 +164,7 @@ if(sp.z>0.){vec2 d=(sp.xy-u)/22.;vec2 p=u+d*.5;vec3 r=vec3(0.);float w=1.;for(in
 float l=dot(o,vec3(.25,.65,.1));o=mix(vec3(l),o,1.14);o*=1.-e*.85;o+=(j-.5)*.006;gl_FragColor=vec4(max(o,0.),1.);}`});comp.addPass(grade);comp.addPass(new OutputPass());
 let pr=min(devicePixelRatio||1,1.75);function size(){const w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setPixelRatio(pr);renderer.setSize(w,h,false);comp.setPixelRatio(pr);comp.setSize(w,h)}addEventListener('resize',size);
 // ---- 状態 ----
-const st={s:60,u:-1.8,psi:0,v:0,veh:0,view:0,tod:0,trip:0,on:false,steer:0,roll:0,hit:0,gear:1,rpm:.2,cy:0,pit:0,acc:0,sh:0},K={},stick={x:0,y:0};
+const st={s:60,u:-1.8,psi:0,v:0,veh:0,view:0,tod:0,trip:0,on:false,steer:0,roll:0,hit:0,gear:1,rpm:.2,cy:0,pit:0,acc:0,sh:0},K={},stick={x:0,y:0},BIG=matchMedia('(min-width:900px) and (min-height:480px)'); // 大画面: スティックは左右のみ、前後はボタン
 const sd=V(0,0,0);let wheelA=0;
 function setTOD(i){st.tod=i;const p=TOD[i];sd.set(-.42,p.el,-1).normalize();U.uSun.value.copy(sd);for(const[a,b]of[['uTop','top'],['uMid','mid'],['uHor','hor'],['uGlow','glow'],['uLit','lit'],['uDark','dark'],['uSea','sea']])U[a].value.copy(p[b]);U.uStar.value=p.star;scene.fog.color.copy(p.fog);
  sun.color.copy(p.sun);sun.intensity=p.si;hemi.color.copy(p.mid).lerp(p.top,.3).multiplyScalar(1.6);hemi.groundColor.copy(p.fog).multiplyScalar(.5);hemi.intensity=p.amb*1.5;lamM.emissiveIntensity=p.lamp;wallM.emissiveIntensity=min(2.2,p.lamp*.25);hl.intensity=p.hl;beamM.opacity=i==3?0:.03+.05*min(1,p.lamp/9);gH.opacity=i==3?.1:.75;gR.opacity=i==3?.05:.5;
@@ -213,18 +213,19 @@ function act(c){if(net.racing&&(c=='KeyV'||c=='KeyR'))return;if(st.dead){if(c=='
 function go(v){st.veh=v;st.on=true;st.s+=0;document.body.classList.add('on');vis();audio();A?.x.resume();document.activeElement?.blur()}
 $('goCar').onclick=()=>go(0);$('goBike').onclick=()=>go(1);
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey)return;if(net.open)return;if(!st.on){if(e.code=='Enter'&&document.activeElement.tagName!='BUTTON')go(st.veh);return}if(/Arrow|Space/.test(e.code))e.preventDefault();if(st.dead&&e.code=='Enter'){e.preventDefault();if(!e.repeat)retry();return}if(!e.repeat)act(e.code);K[e.code]=1});
-addEventListener('keyup',e=>K[e.code]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0;stickEnd()});
+addEventListener('keyup',e=>K[e.code]=0);addEventListener('blur',()=>{for(const k in K)K[k]=0;stickEnd();document.querySelectorAll('[data-h]').forEach(b=>b.classList.remove('hold'))});
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{act(b.dataset.t);b.blur()});
 // スティック: 左側のどこかを押すと、その場所を中心に上下左右へ倒せる（指・マウス両対応）
 const pad=$('pad'),base=$('stick'),knob=$('knob');let sid=null,ox=0,oy=0;
 function stickEnd(){sid=null;stick.x=stick.y=0;base.classList.remove('hold');base.style.transform=knob.style.transform=''}
-function stickMove(e){const R=base.offsetWidth*.42;let dx=(e.clientX-ox)/R,dy=(e.clientY-oy)/R;const L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}const m=min(1,L),d=m<.14?0:(m-.14)/.86/m;stick.x=dx*d;stick.y=dy*d;knob.style.transform=`translate(${dx*R}px,${dy*R}px)`}
-pad.onpointerdown=e=>{if(sid!=null||e.button)return;e.preventDefault();sid=e.pointerId;try{pad.setPointerCapture(sid)}catch{}const b=base.getBoundingClientRect(),h=b.width/2,p=pad.getBoundingClientRect();ox=clamp(e.clientX,p.left+h*.8,max(p.left+h*.8,p.right-h*.5));oy=clamp(e.clientY,p.top+h,p.bottom-h*.8);base.style.transform=`translate(${ox-b.left-h}px,${oy-b.top-h}px)`;base.classList.add('hold');stickMove(e)};
-pad.onpointermove=e=>{if(e.pointerId===sid)stickMove(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===sid)stickEnd()};pad.oncontextmenu=e=>e.preventDefault();
+function stickMove(e){const big=BIG.matches,R=base.offsetWidth*(big?.275:.42);let dx=(e.clientX-ox)/R,dy=big?0:(e.clientY-oy)/R;const L=Math.hypot(dx,dy);if(L>1){dx/=L;dy/=L}const m=min(1,L),d=m<.14?0:(m-.14)/.86/m;stick.x=dx*d;stick.y=dy*d;knob.style.transform=`translate(${dx*R}px,${dy*R}px)`}
+pad.onpointerdown=e=>{if(sid!=null||e.button)return;e.preventDefault();sid=e.pointerId;try{pad.setPointerCapture(sid)}catch{}const b=base.getBoundingClientRect(),h=b.width/2,hy=b.height/2,p=pad.getBoundingClientRect();ox=clamp(e.clientX,p.left+h*.8,max(p.left+h*.8,p.right-h*.5));oy=clamp(e.clientY,p.top+hy,p.bottom-hy*.8);base.style.transform=`translate(${ox-b.left-h}px,${oy-b.top-hy}px)`;base.classList.add('hold');stickMove(e)};
+pad.onpointermove=e=>{if(e.pointerId===sid)stickMove(e)};pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(e.pointerId===sid)stickEnd()};pad.oncontextmenu=e=>e.preventDefault();BIG.addEventListener('change',()=>{stickEnd();K.BtnF=K.BtnB=0});
+document.querySelectorAll('[data-h]').forEach(b=>{const s=v=>{K[b.dataset.h]=v;b.classList.toggle('hold',!!v)};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}s(1)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>s(0);b.oncontextmenu=e=>e.preventDefault()});
 // ---- 更新 ----
 const GR=[0,.17,.30,.44,.60,.78,1.02];
-function step(dt){const c=VH[st.veh];let th=K.ArrowUp||K.KeyW?1:0,br=K.ArrowDown||K.KeyS||K.Space?1:0,tg=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0);
- const{x:jx,y:jy}=stick;if(jx||jy){tg=clamp(tg+jx,-1,1);if(jy>.35)br=max(br,min(1,jy*1.25));else th=max(th,min(1,max(-jy*1.25,abs(jx)*.5)))} // 横に倒すだけでも進む
+function step(dt){const c=VH[st.veh];let th=K.ArrowUp||K.KeyW||K.BtnF?1:0,br=K.ArrowDown||K.KeyS||K.BtnB||K.Space?1:0,tg=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0);
+ const{x:jx,y:jy}=stick;if(jx||jy){tg=clamp(tg+jx,-1,1);if(jy>.35)br=max(br,min(1,jy*1.25));else if(!BIG.matches)th=max(th,min(1,max(-jy*1.25,abs(jx)*.5)))} // 小さい画面では横に倒すだけでも進む
  if(st.safe>0)st.safe-=dt;if(st.dead){th=br=tg=0;st.v*=exp(-dt*1.7);st.psi*=exp(-dt*3)}if(net.lock){th=br=tg=0;st.psi*=exp(-dt*3);if(st.s<70)st.v=0}
  if(!st.on){th=0;tg=0;st.v=16;st.u=lerp(st.u,-1.8,dt)}
  st.steer=lerp(st.steer,tg,1-exp(-dt*(tg?4.5:7)));

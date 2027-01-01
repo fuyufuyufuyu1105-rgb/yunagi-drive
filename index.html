@@ -26,6 +26,12 @@ button:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
 #stick.hold{opacity:1;border-color:#ffd27a}
 #knob{position:absolute;inset:40px;border-radius:50%;background:#fff6e8;box-shadow:0 3px 12px #2a0a1890}
 #stick.hold #knob{background:#ffd27a}
+#drive{display:none;position:absolute;right:28px;bottom:26px;gap:16px}
+#drive button{pointer-events:auto;width:108px;height:108px;border-radius:50%;background:#2a0f20a8;border:3px solid #fff6e880;font-weight:900;font-size:21px;line-height:1.2}
+#drive svg{display:block;margin:0 auto 2px}
+#drive button.hold{background:#c4161c;border-color:#ffd27a}
+.small{display:inline}.big{display:none}
+@media(min-width:900px) and (min-height:480px){.small{display:none}.big{display:inline}#drive{display:flex}#hud #spd{bottom:150px}#stick{width:210px;height:96px;border-radius:48px;bottom:32px}#knob{inset:10px 67px}}
 #btns button{pointer-events:auto;min-height:44px;padding:0 14px;background:#2a0f20a8;border-radius:6px;font-weight:700}
 #btns button:hover{background:#7d2f3a}
 #btns kbd{font:italic 800 17px "Saira Condensed",sans-serif;color:#ffd27a;margin-right:7px}
@@ -88,10 +94,11 @@ h1{font-weight:900;font-size:clamp(40px,8vw,84px);line-height:1.05;margin:0}
  <div id="race"><div id="rank"></div><div id="track"></div><div id="left"></div></div><div id="cd"></div>
  <div id="btns"><button data-t="KeyV"><kbd>V</kbd>乗り換え</button><button data-t="KeyC"><kbd>C</kbd>視点</button><button data-t="KeyT"><kbd>T</kbd>時間</button><button data-t="KeyM"><kbd>M</kbd>音</button></div>
  <div id="pad"><div id="stick"><div id="knob"></div></div></div>
+ <div id="drive"><button data-h="BtnB" tabindex="-1"><svg width="30" height="20" viewBox="0 0 30 20"><path d="M3 3l12 13L27 3" fill="none" stroke="currentColor" stroke-width="5"/></svg>後ろ</button><button data-h="BtnF" tabindex="-1"><svg width="30" height="20" viewBox="0 0 30 20"><path d="M3 17L15 4l12 13" fill="none" stroke="currentColor" stroke-width="5"/></svg>前</button></div>
  <div id="spd"><div id="v">0</div><small>km/h</small><div id="bar"><i></i></div><div id="gear">N</div></div>
 </div>
 <div id="start"><div><h1>夕凪ドライブ</h1><p>海沿いの道を、日が沈むまで。</p></div>
- <div><div id="keys"><span>左下のスティックで上下左右</span><span><kbd>↑ ↓</kbd>加速・ブレーキ/バック</span><span><kbd>← →</kbd>ハンドル</span><span><kbd>V</kbd>車とバイクを切り替え</span><span><kbd>C</kbd>視点切り替え</span><span><kbd>T</kbd>時間帯</span><span><kbd>M</kbd>音</span><span><kbd>R</kbd>道路に戻る</span></div>
+ <div><div id="keys"><span><span class="small">左下のスティックで上下左右</span><span class="big">左下のスティックで左右、右下のボタンで前後</span></span><span><kbd>↑ ↓</kbd>加速・ブレーキ/バック</span><span><kbd>← →</kbd>ハンドル</span><span><kbd>V</kbd>車とバイクを切り替え</span><span><kbd>C</kbd>視点切り替え</span><span><kbd>T</kbd>時間帯</span><span><kbd>M</kbd>音</span><span><kbd>R</kbd>道路に戻る</span></div>
  <div id="pick"><button id="goCar">スーパーカーで走る<span>VESPRO V8</span></button><button id="goBike">バイクで走る<span>HAYATE 1300</span></button><button id="goNet">オンライン対戦<span>2-4 PLAYERS</span></button></div></div></div>
 <div id="net" hidden>
  <div id="nenter"><h2>オンライン対戦</h2><p id="nstat" role="status"></p><label for="nname">名前</label><input id="nname" maxlength="10" autocomplete="off" placeholder="ゲスト">
